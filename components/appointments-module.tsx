@@ -1,7 +1,16 @@
 import { CalendarDays, Check, Clock3, ShieldCheck, Stethoscope } from 'lucide-react'
 
+type NextAppointment = {
+  appointmentType: string
+  provider: string
+  preferredDate: string
+  preferredTime: string
+  status: string
+}
+
 type AppointmentsModuleProps = {
   onBookAppointment: () => void
+  nextAppointment: NextAppointment | null
 }
 
 const requestSteps = [
@@ -10,7 +19,16 @@ const requestSteps = [
   { title: 'Wait for confirmation', detail: 'The clinic will confirm availability before your visit.' },
 ]
 
-export function AppointmentsModule({ onBookAppointment }: AppointmentsModuleProps) {
+export function AppointmentsModule({ onBookAppointment, nextAppointment }: AppointmentsModuleProps) {
+  const appointmentDate = nextAppointment ? new Date(`${nextAppointment.preferredDate}T12:00:00`) : null
+  const dateParts = appointmentDate
+    ? {
+        month: appointmentDate.toLocaleDateString('en-US', { month: 'short' }).toUpperCase(),
+        day: appointmentDate.getDate(),
+        weekday: appointmentDate.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase(),
+      }
+    : null
+
   return (
     <section className="appointments-module" aria-labelledby="appointments-module-title">
       <div className="panel appointments-hero">
@@ -37,20 +55,28 @@ export function AppointmentsModule({ onBookAppointment }: AppointmentsModuleProp
             <div className="section-overline">YOUR SCHEDULE</div>
             <h2 id="upcoming-appointment-title">Upcoming appointment</h2>
           </div>
-          <span className="confirmed"><Check size={12} /> Confirmed</span>
+          {nextAppointment && <span className={nextAppointment.status === 'confirmed' ? 'confirmed' : 'portal-status portal-status-pending'}>
+            {nextAppointment.status === 'confirmed' && <Check size={12} />}
+            {nextAppointment.status === 'confirmed' ? 'Confirmed' : 'Pending review'}
+          </span>}
         </div>
         <div className="appointment-card">
-          <div className="appointment-date"><span>OCT</span><strong>28</strong><span>MON</span></div>
-          <div className="appointment-details">
-            <strong>Annual wellness visit</strong>
-            <span>Dr. Emily Chen</span>
-            <span className="appointment-location"><Stethoscope size={13} /> Northside Family Clinic</span>
-          </div>
+          {nextAppointment && dateParts ? <>
+            <div className="appointment-date"><span>{dateParts.month}</span><strong>{dateParts.day}</strong><span>{dateParts.weekday}</span></div>
+            <div className="appointment-details">
+              <strong>{nextAppointment.appointmentType}</strong>
+              <span>{nextAppointment.provider}</span>
+              <span className="appointment-location"><Stethoscope size={13} /> Northside Family Clinic</span>
+            </div>
+          </> : <div className="appointment-details">
+            <strong>No upcoming appointment</strong>
+            <span>Your submitted requests will appear here.</span>
+          </div>}
         </div>
-        <div className="appointment-meta">
-          <span><Clock3 size={14} /> 10:30 AM · 30 min</span>
-          <span>Arrive a few minutes early</span>
-        </div>
+        {nextAppointment && <div className="appointment-meta">
+          <span><Clock3 size={14} /> {nextAppointment.preferredTime}</span>
+          <span>{nextAppointment.status === 'confirmed' ? 'Appointment confirmed' : 'Waiting for clinic confirmation'}</span>
+        </div>}
       </section>
       <section className="panel appointments-steps" aria-labelledby="appointment-steps-title">
         <div className="appointments-steps-heading">
