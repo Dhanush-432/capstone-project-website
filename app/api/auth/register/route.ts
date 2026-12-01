@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { isSameOriginRequest } from '@/lib/request-origin'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -10,21 +11,7 @@ function errorResponse(message: string, status: number) {
 }
 
 export async function POST(request: Request) {
-  const requestUrl = new URL(request.url)
-  const origin = request.headers.get('origin')
-  const fetchSite = request.headers.get('sec-fetch-site')
-
-  if (origin) {
-    try {
-      if (new URL(origin).origin !== requestUrl.origin) {
-        return errorResponse('This account request could not be verified.', 403)
-      }
-    } catch {
-      return errorResponse('This account request could not be verified.', 403)
-    }
-  }
-
-  if (fetchSite === 'cross-site') {
+  if (!isSameOriginRequest(request)) {
     return errorResponse('This account request could not be verified.', 403)
   }
 

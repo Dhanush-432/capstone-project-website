@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { isSameOriginRequest } from '@/lib/request-origin'
 
 const SESSION_COOKIE = 'smartmed_access_token'
 const MAX_TOKEN_LENGTH = 3500
@@ -19,21 +20,7 @@ function errorResponse(message: string, status: number) {
 }
 
 export async function POST(request: Request) {
-  const requestUrl = new URL(request.url)
-  const origin = request.headers.get('origin')
-  const fetchSite = request.headers.get('sec-fetch-site')
-
-  if (origin) {
-    try {
-      if (new URL(origin).origin !== requestUrl.origin) {
-        return errorResponse('This sign-in request could not be verified.', 403)
-      }
-    } catch {
-      return errorResponse('This sign-in request could not be verified.', 403)
-    }
-  }
-
-  if (fetchSite === 'cross-site') {
+  if (!isSameOriginRequest(request)) {
     return errorResponse('This sign-in request could not be verified.', 403)
   }
 
