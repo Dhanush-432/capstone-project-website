@@ -99,9 +99,9 @@ export function LoginForm({ mode = 'login' }: { mode?: FormMode }) {
                 <span className="login-success-icon"><Check size={25} /></span>
                 <span className="login-eyebrow login-success-eyebrow">ACCOUNT CREATED</span>
                 <h2 id="login-title">Welcome to SmartMed.</h2>
-                <p>Your user account is ready. Sign in with your new email and password to continue.</p>
-                <Link className="login-submit" href="/login">
-                  Continue to sign in <ArrowRight size={17} />
+                <p>Your user account is ready. You can return to the SmartMed dashboard.</p>
+                <Link className="login-submit" href="/">
+                  Return to SmartMed <ArrowRight size={17} />
                 </Link>
               </div>
             ) : (
@@ -195,10 +195,7 @@ export function LoginForm({ mode = 'login' }: { mode?: FormMode }) {
                 <p className="login-security-note"><LockKeyhole size={13} /> Your password is sent securely to SmartMed and is never stored here.</p>
               </form>
 
-              <p className="login-help">
-                {isRegister ? 'Already have an account? ' : 'New to SmartMed? '}
-                <Link href={isRegister ? '/login' : '/register'}>{isRegister ? 'Sign in' : 'Create a new account'}</Link>
-              </p>
+              <p className="login-help"><Link href="/">Return to SmartMed</Link></p>
             </>
           )}
         </section>

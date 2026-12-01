@@ -100,7 +100,7 @@ export function SmartMedDashboard() {
         <header className="topbar">
           <button className="mobile-menu" aria-label="Open navigation" onClick={() => setMenuOpen(true)}><Menu size={21} /></button>
           <div className="breadcrumb"><span>My space</span><span className="crumb-divider">/</span><strong>{activePage}</strong></div>
-          <div className="topbar-actions"><span className="today-date"><CalendarDays size={15} /> Tuesday, October 24</span><button className="icon-button notification-button" aria-label="Notifications" onClick={() => setNotice('You’re all caught up on notifications.')}><Bell size={18} /><i /></button><a className="topbar-signin" href="/login">Sign in</a></div>
+          <div className="topbar-actions"><span className="today-date"><CalendarDays size={15} /> Tuesday, October 24</span><button className="icon-button notification-button" aria-label="Notifications" onClick={() => setNotice('You’re all caught up on notifications.')}><Bell size={18} /><i /></button><a className="topbar-signin" href="/register">Create account</a></div>
         </header>
 
         <div className="page-content">
