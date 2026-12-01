@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server'
-import { isSameOriginRequest } from '@/lib/request-origin'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -11,8 +10,9 @@ function errorResponse(message: string, status: number) {
 }
 
 export async function POST(request: Request) {
-  if (!isSameOriginRequest(request)) {
-    return errorResponse('This account request could not be verified.', 403)
+  const contentType = request.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase()
+  if (contentType !== 'application/json') {
+    return errorResponse('Send account details as JSON.', 415)
   }
 
   let body: unknown

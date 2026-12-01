@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server'
-import { isSameOriginRequest } from '@/lib/request-origin'
 
 const SESSION_COOKIE = 'smartmed_access_token'
 const MAX_TOKEN_LENGTH = 3500
@@ -20,8 +19,9 @@ function errorResponse(message: string, status: number) {
 }
 
 export async function POST(request: Request) {
-  if (!isSameOriginRequest(request)) {
-    return errorResponse('This sign-in request could not be verified.', 403)
+  const contentType = request.headers.get('content-type')?.split(';', 1)[0].trim().toLowerCase()
+  if (contentType !== 'application/json') {
+    return errorResponse('Send sign-in details as JSON.', 415)
   }
 
   let body: unknown
