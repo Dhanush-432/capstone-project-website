@@ -4,7 +4,7 @@ import * as schema from './schema'
 
 const globalForDatabase = globalThis as typeof globalThis & { appointmentPool?: Pool }
 
-const pool = globalForDatabase.appointmentPool ?? new Pool({
+export const pool = globalForDatabase.appointmentPool ?? new Pool({
   connectionString: process.env.DATABASE_URL,
   max: 5,
 })

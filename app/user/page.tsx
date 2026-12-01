@@ -1,10 +1,9 @@
 import { desc, eq } from 'drizzle-orm'
 import { redirect } from 'next/navigation'
-import { BackendUnavailable } from '@/components/portals/backend-unavailable'
 import { UserUpdates } from '@/components/portals/user-updates'
 import { appointmentRequests } from '@/lib/db/schema'
 import { db } from '@/lib/db'
-import { getSmartMedIdentity, SmartMedBackendUnavailable } from '@/lib/smartmed-session'
+import { getSmartMedIdentity } from '@/lib/smartmed-session'
 
 export const metadata = {
   title: 'My appointments | SmartMed',
@@ -12,15 +11,7 @@ export const metadata = {
 }
 
 export default async function UserPage() {
-  let identity
-  try {
-    identity = await getSmartMedIdentity()
-  } catch (error) {
-    if (error instanceof SmartMedBackendUnavailable) {
-      return <BackendUnavailable loginPath="/login" roleName="My health" />
-    }
-    throw error
-  }
+  const identity = await getSmartMedIdentity()
 
   if (!identity) redirect('/login')
   if (identity.role !== 'USER') redirect('/admin')

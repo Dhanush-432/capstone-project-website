@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
-import { getSmartMedIdentity, SmartMedBackendUnavailable } from '@/lib/smartmed-session'
+import { getSmartMedIdentity } from '@/lib/smartmed-session'
 import { appointmentRequests } from '@/lib/db/schema'
 
 export const runtime = 'nodejs'
@@ -20,6 +20,17 @@ function readString(value: unknown) {
 }
 
 export async function POST(request: Request) {
+  const origin = request.headers.get('origin')
+  if (origin) {
+    try {
+      if (new URL(origin).origin !== new URL(request.url).origin) {
+        return NextResponse.json({ message: 'This appointment request could not be verified.' }, { status: 403 })
+      }
+    } catch {
+      return NextResponse.json({ message: 'This appointment request could not be verified.' }, { status: 403 })
+    }
+  }
+
   let payload: unknown
 
   try {
@@ -69,15 +80,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: 'Keep your note under 1,000 characters.' }, { status: 400 })
   }
 
-  let identity
-  try {
-    identity = await getSmartMedIdentity()
-  } catch (error) {
-    if (error instanceof SmartMedBackendUnavailable) {
-      return NextResponse.json({ message: 'SmartMed could not verify your sign-in. Please try again shortly.' }, { status: 503 })
-    }
-    throw error
-  }
+  const identity = await getSmartMedIdentity()
 
   if (!identity) {
     return NextResponse.json({ message: 'Sign in with your user account to request an appointment.' }, { status: 401 })

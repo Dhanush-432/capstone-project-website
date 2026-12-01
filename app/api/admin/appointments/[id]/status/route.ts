@@ -2,7 +2,7 @@ import { eq } from 'drizzle-orm'
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
 import { appointmentRequests } from '@/lib/db/schema'
-import { getSmartMedIdentity, SmartMedBackendUnavailable } from '@/lib/smartmed-session'
+import { getSmartMedIdentity } from '@/lib/smartmed-session'
 
 export const runtime = 'nodejs'
 
@@ -32,15 +32,7 @@ export async function PATCH(
     return errorResponse('Send the appointment status as JSON.', 415)
   }
 
-  let identity
-  try {
-    identity = await getSmartMedIdentity()
-  } catch (error) {
-    if (error instanceof SmartMedBackendUnavailable) {
-      return errorResponse('SmartMed could not verify your sign-in. Try again shortly.', 503)
-    }
-    throw error
-  }
+  const identity = await getSmartMedIdentity()
 
   if (!identity) return errorResponse('Sign in to update appointment requests.', 401)
   if (identity.role !== 'ADMIN') return errorResponse('Only administrators can update appointment requests.', 403)

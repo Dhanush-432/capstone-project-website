@@ -1,7 +1,9 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { useState, type FormEvent } from 'react'
+import { authClient } from '@/lib/auth-client'
 import { ArrowRight, Check, Eye, EyeOff, HeartPulse, LockKeyhole, ShieldCheck } from 'lucide-react'
 
 type FormMode = 'login' | 'register'
@@ -9,8 +11,9 @@ type UserRole = 'USER' | 'ADMIN'
 type Completion = 'signed-in' | 'registered'
 
 export function LoginForm({ mode = 'login', role = 'USER' }: { mode?: FormMode; role?: UserRole }) {
+  const router = useRouter()
   const isRegister = mode === 'register'
-  const destination = role === 'ADMIN' ? '/admin' : '/user'
+  const destination = role === 'ADMIN' ? '/admin' : '/'
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -25,27 +28,30 @@ export function LoginForm({ mode = 'login', role = 'USER' }: { mode?: FormMode; 
     setIsSubmitting(true)
 
     try {
-      const response = await fetch(isRegister ? '/api/auth/register' : '/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(
-          isRegister ? { name, email, password } : { email, password, role },
-        ),
-      })
-      const result = (await response.json().catch(() => ({}))) as {
-        role?: string
-        error?: string
+      const result = isRegister
+        ? await authClient.signUp.email({ name: name.trim(), email: email.trim().toLowerCase(), password })
+        : await authClient.signIn.email({ email: email.trim().toLowerCase(), password })
+
+      if (result.error) {
+        setError(isRegister
+          ? 'We could not create your account. Check your details and try again.'
+          : 'Email or password is incorrect, or this account cannot use the selected sign-in option.')
+        return
       }
 
-      if (!response.ok || (!isRegister && result.role !== role)) {
-        setError(result.error ?? (isRegister
-          ? 'We could not create your account. Please try again.'
-          : 'We could not sign you in. Please try again.'))
-        return
+      if (!isRegister) {
+        const signedInUser = result.data?.user as typeof result.data.user & { role?: string }
+        const authenticatedRole = signedInUser?.role === 'ADMIN' ? 'ADMIN' : 'USER'
+        if (authenticatedRole !== role) {
+          await authClient.signOut()
+          setError('This account cannot use the selected sign-in option.')
+          return
+        }
       }
 
       setCompletion(isRegister ? 'registered' : 'signed-in')
       setPassword('')
+      router.refresh()
     } catch {
       setError(`We could not reach SmartMed. ${isRegister ? 'Please try creating your account again.' : 'Check your connection and try again.'}`)
     } finally {
@@ -55,12 +61,13 @@ export function LoginForm({ mode = 'login', role = 'USER' }: { mode?: FormMode; 
 
   async function handleSignOut() {
     try {
-      const response = await fetch('/api/auth/logout', { method: 'POST' })
-      if (!response.ok) {
+      const result = await authClient.signOut()
+      if (result.error) {
         setError('We could not clear this browser session. Please try again.')
         return
       }
       setCompletion(null)
+      router.refresh()
       setPassword('')
       setError('')
     } catch {
@@ -101,9 +108,9 @@ export function LoginForm({ mode = 'login', role = 'USER' }: { mode?: FormMode; 
                 <span className="login-success-icon"><Check size={25} /></span>
                 <span className="login-eyebrow login-success-eyebrow">ACCOUNT CREATED</span>
                 <h2 id="login-title">Welcome to SmartMed.</h2>
-                <p>Your user account is ready. Sign in to open your personal health portal.</p>
-                <Link className="login-submit" href="/login">
-                  Sign in to SmartMed <ArrowRight size={17} />
+                <p>Your account is ready. Open your personal health portal to get started.</p>
+                <Link className="login-submit" href="/">
+                  Open your health portal <ArrowRight size={17} />
                 </Link>
               </div>
             ) : (
@@ -194,7 +201,7 @@ export function LoginForm({ mode = 'login', role = 'USER' }: { mode?: FormMode; 
                   {isSubmitting ? (isRegister ? 'Creating account…' : 'Signing in…') : (isRegister ? 'Create user account' : `Sign in as ${role === 'ADMIN' ? 'admin' : 'user'}`)}
                   {!isSubmitting && <ArrowRight size={17} />}
                 </button>
-                <p className="login-security-note"><LockKeyhole size={13} /> Your password is sent securely to SmartMed and is never stored here.</p>
+                <p className="login-security-note"><LockKeyhole size={13} /> Your password is securely hashed and never stored in plain text.</p>
               </form>
 
               <p className="login-help">
