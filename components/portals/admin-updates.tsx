@@ -1,5 +1,6 @@
 import { CalendarDays, Clock3, Inbox, ShieldCheck } from 'lucide-react'
 import type { appointmentRequests } from '@/lib/db/schema'
+import { AppointmentStatusControl } from '@/components/portals/appointment-status-control'
 import { LogoutButton } from '@/components/portals/logout-button'
 
 type AppointmentRequest = typeof appointmentRequests.$inferSelect
@@ -53,7 +54,7 @@ export function AdminUpdates({ requests }: { requests: AppointmentRequest[] }) {
                     <td><strong>{request.appointmentType}</strong><small>{request.provider}</small></td>
                     <td><strong>{formatDate(request.preferredDate)}</strong><small>{request.preferredTime}</small></td>
                     <td><small>{request.reason || 'No note provided'}</small></td>
-                    <td><span className={`portal-status portal-status-${request.status.toLowerCase()}`}>{request.status}</span></td>
+                    <td><AppointmentStatusControl appointmentId={request.id} initialStatus={request.status} /></td>
                     <td><time dateTime={request.createdAt.toISOString()}>{request.createdAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</time></td>
                   </tr>
                 ))}</tbody>

@@ -375,7 +375,13 @@ h1 { margin:0; color:#253d33; font-size:29px; font-weight:640; letter-spacing:-1
 .portal-status { display:inline-flex; align-items:center; border-radius:20px; background:#eef4ef; padding:5px 9px; color:#588066; font-size:9px; font-weight:650; text-transform:capitalize; white-space:nowrap; }
 .portal-status-pending { background:#fbf3e4; color:#9b762f; }
 .portal-status-cancelled,.portal-status-rejected { background:#f8ece9; color:#a45c4d; }
-.portal-status-confirmed,.portal-status-approved { background:#e9f4ec; color:#4b7f5c; }
+.portal-status-confirmed,.portal-status-approved,.portal-status-completed { background:#e9f4ec; color:#4b7f5c; }
+.appointment-status-editor { display:flex; flex-direction:column; align-items:flex-start; gap:4px; }
+.appointment-status-editor select { max-width:120px; border:0; cursor:pointer; font:inherit; }
+.appointment-status-editor select:focus-visible { outline:2px solid #4b7f5c; outline-offset:2px; }
+.appointment-status-editor select:disabled { cursor:wait; opacity:.7; }
+.appointment-status-saved { color:#4b7f5c; font-size:8px; }
+.appointment-status-error { max-width:150px; color:#a45c4d; font-size:8px; line-height:1.35; }
 .portal-empty { display:flex; min-height:185px; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:24px; color:#789080; text-align:center; }
 .portal-empty>svg { margin-bottom:3px; color:#6c9578; }
 .portal-empty strong { color:#40594a; font-size:12px; }

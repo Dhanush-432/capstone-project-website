@@ -85,7 +85,7 @@ export async function POST(request: Request) {
         Accept: 'application/json',
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ email: normalizedEmail, password, role }),
+      body: JSON.stringify({ email: normalizedEmail, password }),
       cache: 'no-store',
       signal: AbortSignal.timeout(10_000),
     })
