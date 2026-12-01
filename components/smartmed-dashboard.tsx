@@ -1,15 +1,23 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, CalendarDays,
   Check, ChevronDown, CircleHelp, Clock3, HeartPulse, LayoutDashboard,
-  Menu, MoreHorizontal, Pill, Plus, Search, Settings2, ShieldCheck,
+  Menu, MoreHorizontal, Pill, Plus, Search, ShieldCheck,
   Sparkles, Stethoscope, TrendingUp, Users, X,
 } from 'lucide-react'
 
 type DoseStatus = 'upcoming' | 'taken' | 'missed'
 type Dose = { id: number; name: string; detail: string; time: string; icon: string; color: string; status: DoseStatus }
+type Medicine = { id: number; name: string; strength: string; form: string; frequency: number; stock: number; times: string[] }
+
+const startingMedicines: Medicine[] = [
+  { id: 1, name: 'Vitamin D3', strength: '2000 IU', form: 'Capsule', frequency: 1, stock: 28, times: ['8:00 AM'] },
+  { id: 2, name: 'Metformin', strength: '500 mg', form: 'Tablet', frequency: 1, stock: 5, times: ['12:30 PM'] },
+  { id: 3, name: 'Omega-3', strength: '1000 mg', form: 'Softgel', frequency: 1, stock: 30, times: ['6:00 PM'] },
+  { id: 4, name: 'Allergy relief', strength: '10 mg', form: 'Tablet', frequency: 1, stock: 12, times: ['9:00 AM'] },
+]
 
 const startingDoses: Dose[] = [
   { id: 1, name: 'Vitamin D3', detail: '2000 IU · 1 capsule', time: '8:00 AM', icon: 'D', color: 'sunshine', status: 'taken' },
@@ -27,16 +35,40 @@ const navigation = [
 export function SmartMedDashboard() {
   const [activePage, setActivePage] = useState('Overview')
   const [doses, setDoses] = useState(startingDoses)
+  const [medicines, setMedicines] = useState(startingMedicines)
   const [menuOpen, setMenuOpen] = useState(false)
   const [showAll, setShowAll] = useState(false)
+  const [addMedicineOpen, setAddMedicineOpen] = useState(false)
+  const [medicineQuery, setMedicineQuery] = useState('')
   const [notice, setNotice] = useState('')
 
   const takenCount = useMemo(() => doses.filter((dose) => dose.status === 'taken').length, [doses])
+  const filteredMedicines = useMemo(
+    () => medicines.filter((medicine) => medicine.name.toLowerCase().includes(medicineQuery.trim().toLowerCase())),
+    [medicines, medicineQuery],
+  )
   const markDose = (id: number, status: DoseStatus) => {
     setDoses((current) => current.map((dose) => dose.id === id ? { ...dose, status } : dose))
     const dose = doses.find((item) => item.id === id)
     setNotice(`${dose?.name ?? 'Dose'} marked as ${status}.`)
     window.setTimeout(() => setNotice(''), 2800)
+  }
+
+  const addMedicine = (medicine: Medicine) => {
+    setMedicines((current) => [...current, medicine])
+    setDoses((current) => [
+      ...current,
+      ...medicine.times.map((time, index) => ({
+        id: medicine.id + index,
+        name: medicine.name,
+        detail: `${medicine.strength} · 1 ${medicine.form.toLowerCase()}`,
+        time,
+        icon: medicine.name.charAt(0).toUpperCase(),
+        color: 'sage',
+        status: 'upcoming' as DoseStatus,
+      })),
+    ])
+    setNotice(`${medicine.name} added to your medicines.`)
   }
 
   return (
@@ -50,7 +82,7 @@ export function SmartMedDashboard() {
         <nav className="primary-nav" aria-label="Main navigation">
           {navigation.map(({ name, icon: Icon, count }) => (
             <button key={name} className={`nav-link ${activePage === name ? 'nav-active' : ''}`} onClick={() => { setActivePage(name); setMenuOpen(false) }}>
-              <Icon size={18} strokeWidth={1.8} /><span>{name}</span>{count && <span className="nav-count">{count}</span>}
+              <Icon size={18} strokeWidth={1.8} /><span>{name}</span>{(name === 'My medicines' || count) && <span className="nav-count">{name === 'My medicines' ? medicines.length : count}</span>}
             </button>
           ))}
         </nav>
@@ -74,10 +106,14 @@ export function SmartMedDashboard() {
         <div className="page-content">
           <section className="welcome-row">
             <div><div className="eyebrow"><span className="live-dot" /> YOUR HEALTH, IN HARMONY</div><h1>{activePage === 'Overview' ? 'Good morning, Jordan' : activePage}</h1><p className="welcome-copy">A little progress each day adds up to a healthier you.</p></div>
-            <button className="add-medicine" onClick={() => setNotice('Medicine form is ready to connect to your project backend.')}><Plus size={17} /> Add a medicine</button>
+            <button className="add-medicine" onClick={() => setAddMedicineOpen(true)}><Plus size={17} /> Add a medicine</button>
           </section>
 
-          {activePage === 'Overview' ? <>
+          {activePage === 'My medicines' ? <section className="panel medicine-library">
+            <div className="medicine-library-heading"><div><div className="section-overline">YOUR MEDICATIONS</div><h2>Medicine cabinet <span className="heading-count">{medicines.length} medicines</span></h2></div><button className="add-medicine" onClick={() => setAddMedicineOpen(true)}><Plus size={16} /> Add a medicine</button></div>
+            <label className="medicine-search"><Search size={16} /><span className="sr-only">Search medicines</span><input value={medicineQuery} onChange={(event) => setMedicineQuery(event.target.value)} placeholder="Search your medicines" /></label>
+            <div className="medicine-library-list">{filteredMedicines.length ? filteredMedicines.map((medicine) => <article className="medicine-library-row" key={medicine.id}><span className="medicine-icon sage"><Pill size={16} /></span><div className="medicine-library-copy"><strong>{medicine.name}</strong><span>{medicine.strength} · {medicine.form}</span></div><div className="medicine-library-frequency"><span>{medicine.frequency}× daily</span><small>{medicine.times.join(' · ')}</small></div><div className={`medicine-stock ${medicine.stock <= 7 ? 'medicine-stock-low' : ''}`}><strong>{medicine.stock}</strong><span>in stock</span></div></article>) : <div className="medicine-empty"><Pill size={20} /><strong>No medicines match that search.</strong><span>Try another medicine name.</span></div>}</div>
+          </section> : activePage === 'Overview' ? <>
             <section className="stat-grid" aria-label="Health summary">
               <article className="stat-card adherence-card"><div className="stat-top"><span className="stat-label">WEEKLY ADHERENCE</span><span className="stat-icon mint"><Activity size={17} /></span></div><div className="stat-value">92<span className="stat-unit">%</span><span className="trend positive"><ArrowUpRight size={14} /> 8.2%</span></div><div className="stat-foot"><span>vs. last week</span><div className="mini-bars" aria-label="Weekly adherence trend"><i style={{height:'40%'}}/><i style={{height:'59%'}}/><i style={{height:'50%'}}/><i style={{height:'73%'}}/><i style={{height:'63%'}}/><i style={{height:'83%'}}/><i className="bar-today" style={{height:'96%'}}/></div></div></article>
               <article className="stat-card"><div className="stat-top"><span className="stat-label">DOSES TODAY</span><span className="stat-icon lilac"><Pill size={17} /></span></div><div className="stat-value">{takenCount}<span className="stat-muted"> / {doses.length}</span><span className="trend neutral">{doses.length - takenCount} left</span></div><div className="progress-track"><span style={{width:`${(takenCount / doses.length) * 100}%`}} /></div><div className="stat-foot"><span>{takenCount} completed so far</span><span>{Math.round((takenCount / doses.length) * 100)}%</span></div></article>
@@ -95,10 +131,77 @@ export function SmartMedDashboard() {
             <section className="bottom-grid"><article className="panel adherence-panel"><div className="panel-heading"><div><div className="section-overline">A GOOD RHYTHM</div><h2>Adherence over time</h2></div><button className="period-select" onClick={() => setNotice('Showing your last 7 days.')}>Last 7 days <ChevronDown size={14} /></button></div><div className="chart-wrap"><div className="chart-y-labels"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div><div className="chart-main"><div className="chart-grid-lines"><i/><i/><i/><i/><i/></div><div className="chart-columns">{[{day:'W',n:72},{day:'T',n:86},{day:'F',n:66},{day:'S',n:100},{day:'S',n:83},{day:'M',n:92},{day:'T',n:67}].map((bar,i)=><div className="chart-column" key={i}><span className={`chart-bar ${i===6?'chart-bar-today':''}`} style={{height:`${bar.n}%`}}/><small>{bar.day}</small></div>)}</div></div></div><div className="chart-caption"><span><i className="legend-dot" /> Doses taken</span><span className="caption-average"><TrendingUp size={14} /> 92% weekly average</span></div></article>
               <article className="panel care-panel"><div className="section-overline">YOUR CIRCLE OF CARE</div><h2>Better together.</h2><p>Invite someone you trust to stay in the loop on your health journey.</p><div className="care-avatars"><span className="care-avatar avatar-one">JD</span><span className="care-avatar avatar-two"><Plus size={15}/></span><span className="care-caption">You&apos;re in control of what they see.</span></div><button className="care-invite" onClick={() => setNotice('Caregiver invitations are coming soon.')}>Invite a caregiver <ArrowRight size={14} /></button><div className="privacy-note"><ShieldCheck size={14} /> Your health data stays private and secure</div></article></section>
             <footer className="page-footer"><span>Taking care of you, one day at a time.</span><span>Need medical advice? Always talk with your healthcare provider.</span></footer>
-          </> : <section className="panel section-placeholder"><span className="section-placeholder-icon">{activePage === 'My medicines' ? <Pill/> : activePage === 'Appointments' ? <CalendarDays/> : activePage === 'Prescriptions' ? <Stethoscope/> : activePage === 'Care team' ? <Users/> : <Sparkles/>}</span><div className="section-overline">SMARTMED · {activePage.toUpperCase()}</div><h2>Your {activePage.toLowerCase()}, all in one place.</h2><p>This section is ready for the next step in your capstone build. Connect it to your Spring Boot API and MySQL database to manage real health records securely.</p><button className="add-medicine" onClick={() => setActivePage('Overview')}>Back to overview <ArrowRight size={15}/></button></section>}
+          </> : <section className="panel section-placeholder"><span className="section-placeholder-icon">{activePage === 'Appointments' ? <CalendarDays/> : activePage === 'Prescriptions' ? <Stethoscope/> : activePage === 'Care team' ? <Users/> : <Sparkles/>}</span><div className="section-overline">SMARTMED · {activePage.toUpperCase()}</div><h2>Your {activePage.toLowerCase()}, all in one place.</h2><p>This section is ready for the next step in your capstone build. Connect it to your Spring Boot API and MySQL database to manage real health records securely.</p><button className="add-medicine" onClick={() => setActivePage('Overview')}>Back to overview <ArrowRight size={15}/></button></section>}
         </div>
       </main>
+      <AddMedicineDialog open={addMedicineOpen} onClose={() => setAddMedicineOpen(false)} onAdd={addMedicine} />
       {notice && <div className="toast-message" role="status"><Check size={16}/>{notice}<button aria-label="Dismiss notification" onClick={() => setNotice('')}><X size={15}/></button></div>}
     </div>
+  )
+}
+
+function AddMedicineDialog({ open, onClose, onAdd }: { open: boolean; onClose: () => void; onAdd: (medicine: Medicine) => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null)
+
+  useEffect(() => {
+    const dialog = dialogRef.current
+    if (!dialog) return
+    if (open && !dialog.open) dialog.showModal()
+    if (!open && dialog.open) dialog.close()
+  }, [open])
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const form = event.currentTarget
+    const values = new FormData(form)
+    const frequency = Number(values.get('frequency'))
+    const firstDose = String(values.get('time'))
+    const [hour, minute] = firstDose.split(':').map(Number)
+    const intervals = frequency === 3 ? [0, 5, 10] : frequency === 2 ? [0, 12] : [0]
+    const times = intervals.map((interval) => {
+      const scheduledTime = new Date()
+      scheduledTime.setHours(hour + interval, minute, 0, 0)
+      return new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' }).format(scheduledTime)
+    })
+    onAdd({
+      id: Date.now(),
+      name: String(values.get('name')).trim(),
+      strength: String(values.get('strength')).trim(),
+      form: String(values.get('form')),
+      frequency,
+      stock: Number(values.get('stock')),
+      times,
+    })
+    form.reset()
+    onClose()
+  }
+
+  return (
+    <dialog
+      ref={dialogRef}
+      className="medicine-dialog"
+      aria-labelledby="medicine-dialog-title"
+      onCancel={(event) => { event.preventDefault(); onClose() }}
+      onClick={(event) => {
+        const bounds = event.currentTarget.getBoundingClientRect()
+        if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) onClose()
+      }}
+    >
+      <div className="dialog-heading"><div><div className="section-overline">MEDICINE CABINET</div><h2 id="medicine-dialog-title">Add a medicine</h2><p>Add the details from your medicine label to set up your reminders.</p></div><button type="button" className="dialog-close" aria-label="Close add medicine form" onClick={onClose}><X size={18} /></button></div>
+      <form className="medicine-form" onSubmit={handleSubmit}>
+        <label className="medicine-field"><span>Medicine name <i>*</i></span><input name="name" required maxLength={80} autoComplete="off" placeholder="e.g. Vitamin D3" autoFocus /></label>
+        <div className="medicine-form-row">
+          <label className="medicine-field"><span>Strength or dose <i>*</i></span><input name="strength" required maxLength={40} placeholder="e.g. 500 mg" /></label>
+          <label className="medicine-field"><span>Form <i>*</i></span><select name="form" defaultValue="Tablet"><option>Tablet</option><option>Capsule</option><option>Liquid</option><option>Softgel</option><option>Inhaler</option><option>Other</option></select></label>
+        </div>
+        <div className="medicine-form-row">
+          <label className="medicine-field"><span>Frequency <i>*</i></span><select name="frequency" defaultValue="1"><option value="1">Once daily</option><option value="2">Twice daily</option><option value="3">Three times daily</option></select></label>
+          <label className="medicine-field"><span>First reminder <i>*</i></span><input name="time" type="time" defaultValue="08:00" required /></label>
+        </div>
+        <label className="medicine-field"><span>Current stock <i>*</i></span><div className="stock-input"><input name="stock" type="number" min="1" max="9999" defaultValue="30" required /><span>units</span></div></label>
+        <p className="medicine-form-hint"><ShieldCheck size={15} /> This demo keeps added medicines in this session. Always follow your prescriber&apos;s instructions.</p>
+        <div className="medicine-form-actions"><button type="button" className="cancel-button" onClick={onClose}>Cancel</button><button type="submit" className="add-medicine"><Plus size={16} /> Save medicine</button></div>
+      </form>
+    </dialog>
   )
 }
