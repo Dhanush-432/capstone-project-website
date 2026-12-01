@@ -292,6 +292,9 @@ h1 { margin:0; color:#253d33; font-size:29px; font-weight:640; letter-spacing:-1
 .appointments-provider-copy>span:not(.provider-availability) { color:#839087; font-size:10px; }
 .provider-availability { display:flex; align-items:center; gap:4px; margin-top:6px; color:#568468; font-size:9px; font-weight:600; }
 .appointment-privacy-note { display:flex; align-items:center; gap:6px; margin:14px 0 0; color:#829087; font-size:9px; }
+.appointments-upcoming { padding:22px; }
+.appointments-upcoming .appointment-card { max-width:520px; margin:17px 0 12px; }
+.appointments-upcoming .appointment-meta { justify-content:flex-start; gap:18px; }
 .appointments-steps { padding:22px; }
 .appointments-steps-heading h2 { margin:6px 0 0; color:#2e4439; font-size:17px; font-weight:640; }
 .appointments-steps ol { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:11px; margin:17px 0 14px; padding:0; list-style:none; }

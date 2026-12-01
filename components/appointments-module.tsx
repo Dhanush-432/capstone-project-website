@@ -31,6 +31,27 @@ export function AppointmentsModule({ onBookAppointment }: AppointmentsModuleProp
           </span>
         </div>
       </div>
+      <section className="panel appointments-upcoming" aria-labelledby="upcoming-appointment-title">
+        <div className="panel-heading">
+          <div>
+            <div className="section-overline">YOUR SCHEDULE</div>
+            <h2 id="upcoming-appointment-title">Upcoming appointment</h2>
+          </div>
+          <span className="confirmed"><Check size={12} /> Confirmed</span>
+        </div>
+        <div className="appointment-card">
+          <div className="appointment-date"><span>OCT</span><strong>28</strong><span>MON</span></div>
+          <div className="appointment-details">
+            <strong>Annual wellness visit</strong>
+            <span>Dr. Emily Chen</span>
+            <span className="appointment-location"><Stethoscope size={13} /> Northside Family Clinic</span>
+          </div>
+        </div>
+        <div className="appointment-meta">
+          <span><Clock3 size={14} /> 10:30 AM · 30 min</span>
+          <span>Arrive a few minutes early</span>
+        </div>
+      </section>
       <section className="panel appointments-steps" aria-labelledby="appointment-steps-title">
         <div className="appointments-steps-heading">
           <div className="section-overline">SIMPLE AND CLEAR</div>
