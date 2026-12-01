@@ -75,9 +75,12 @@ export async function POST(request: Request) {
   let loginUrl: URL
   try {
     const apiBase = new URL(apiBaseUrl)
+    const hostname = apiBase.hostname.replace(/^\[|\]$/g, '')
+    const isLoopback = ['localhost', '127.0.0.1', '::1'].includes(hostname)
     if (
-      !['http:', 'https:'].includes(apiBase.protocol) ||
-      (process.env.NODE_ENV === 'production' && apiBase.protocol !== 'https:')
+      apiBase.username ||
+      apiBase.password ||
+      (apiBase.protocol !== 'https:' && !(apiBase.protocol === 'http:' && isLoopback))
     ) {
       return errorResponse('SmartMed sign-in is not configured securely.', 503)
     }
