@@ -1,18 +1,21 @@
 'use client'
 
+import Link from 'next/link'
 import { useState, type FormEvent } from 'react'
-import { ArrowRight, Check, Eye, EyeOff, HeartPulse, LockKeyhole, ShieldCheck, UserRound } from 'lucide-react'
+import { ArrowRight, Check, Eye, EyeOff, HeartPulse, LockKeyhole, ShieldCheck } from 'lucide-react'
 
-type AccountRole = 'USER' | 'ADMIN'
+type FormMode = 'login' | 'register'
+type Completion = 'signed-in' | 'registered'
 
-export function LoginForm() {
-  const [role, setRole] = useState<AccountRole>('USER')
+export function LoginForm({ mode = 'login' }: { mode?: FormMode }) {
+  const isRegister = mode === 'register'
+  const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState('')
-  const [signedInRole, setSignedInRole] = useState<AccountRole | null>(null)
+  const [completion, setCompletion] = useState<Completion | null>(null)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -20,25 +23,29 @@ export function LoginForm() {
     setIsSubmitting(true)
 
     try {
-      const response = await fetch('/api/auth/login', {
+      const response = await fetch(isRegister ? '/api/auth/register' : '/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password, role }),
+        body: JSON.stringify(
+          isRegister ? { name, email, password } : { email, password, role: 'USER' },
+        ),
       })
       const result = (await response.json().catch(() => ({}))) as {
-        role?: AccountRole
+        role?: string
         error?: string
       }
 
-      if (!response.ok || (result.role !== 'ADMIN' && result.role !== 'USER')) {
-        setError(result.error ?? 'We could not sign you in. Please try again.')
+      if (!response.ok || (!isRegister && result.role !== 'USER')) {
+        setError(result.error ?? (isRegister
+          ? 'We could not create your account. Please try again.'
+          : 'We could not sign you in. Please try again.'))
         return
       }
 
-      setSignedInRole(result.role)
+      setCompletion(isRegister ? 'registered' : 'signed-in')
       setPassword('')
     } catch {
-      setError('We could not reach SmartMed. Check your connection and try again.')
+      setError(`We could not reach SmartMed. ${isRegister ? 'Please try creating your account again.' : 'Check your connection and try again.'}`)
     } finally {
       setIsSubmitting(false)
     }
@@ -51,7 +58,7 @@ export function LoginForm() {
         setError('We could not clear this browser session. Please try again.')
         return
       }
-      setSignedInRole(null)
+      setCompletion(null)
       setPassword('')
       setError('')
     } catch {
@@ -86,65 +93,64 @@ export function LoginForm() {
         </section>
 
         <section className="login-panel" aria-labelledby="login-title">
-          {signedInRole ? (
-            <div className="login-success" aria-live="polite">
-              <span className="login-success-icon"><Check size={25} /></span>
-              <span className="login-eyebrow login-success-eyebrow">SIGN-IN VERIFIED</span>
-              <h2 id="login-title">You&apos;re all set.</h2>
-              <p>Your {signedInRole === 'ADMIN' ? 'administrator' : 'user'} account has been verified by SmartMed. Your secure session is ready.</p>
-              <a className="login-submit" href="/">
-                Continue to SmartMed <ArrowRight size={17} />
-              </a>
-              {error && <p className="login-error" role="alert">{error}</p>}
-              <button className="login-switch-account" type="button" onClick={handleSignOut}>Sign in with a different account</button>
-            </div>
+          {completion ? (
+            completion === 'registered' ? (
+              <div className="login-success" aria-live="polite">
+                <span className="login-success-icon"><Check size={25} /></span>
+                <span className="login-eyebrow login-success-eyebrow">ACCOUNT CREATED</span>
+                <h2 id="login-title">Welcome to SmartMed.</h2>
+                <p>Your user account is ready. Sign in with your new email and password to continue.</p>
+                <Link className="login-submit" href="/login">
+                  Continue to sign in <ArrowRight size={17} />
+                </Link>
+              </div>
+            ) : (
+              <div className="login-success" aria-live="polite">
+                <span className="login-success-icon"><Check size={25} /></span>
+                <span className="login-eyebrow login-success-eyebrow">SIGN-IN VERIFIED</span>
+                <h2 id="login-title">You&apos;re all set.</h2>
+                <p>Your user account has been verified by SmartMed. Your secure session is ready.</p>
+                <a className="login-submit" href="/">
+                  Continue to SmartMed <ArrowRight size={17} />
+                </a>
+                {error && <p className="login-error" role="alert">{error}</p>}
+                <button className="login-switch-account" type="button" onClick={handleSignOut}>Sign in with a different account</button>
+              </div>
+            )
           ) : (
             <>
               <div className="login-panel-heading">
                 <span className="login-panel-icon"><LockKeyhole size={17} /></span>
-                <span className="login-eyebrow">WELCOME BACK</span>
-                <h2 id="login-title">Sign in to SmartMed</h2>
-                <p>Choose your account type to continue.</p>
+                <span className="login-eyebrow">{isRegister ? 'GET STARTED' : 'WELCOME BACK'}</span>
+                <h2 id="login-title">{isRegister ? 'Create your SmartMed account' : 'Sign in to SmartMed'}</h2>
+                <p>{isRegister ? 'Start your personal health routine with SmartMed.' : 'Sign in with your SmartMed user account.'}</p>
               </div>
 
               <form className="login-form" onSubmit={handleSubmit}>
-                <fieldset className="login-role-fieldset">
-                  <legend>Sign in as</legend>
-                  <div className="login-role-options">
-                    <label className={`login-role-option ${role === 'USER' ? 'is-selected' : ''}`}>
-                      <input
-                        type="radio"
-                        name="account-role"
-                        value="USER"
-                        checked={role === 'USER'}
-                        onChange={() => { setRole('USER'); setError('') }}
-                      />
-                      <span className="login-role-icon"><UserRound size={17} /></span>
-                      <span className="login-role-copy"><strong>User</strong><small>Personal health account</small></span>
-                      <span className="login-role-check" aria-hidden="true"><Check size={12} /></span>
-                    </label>
-                    <label className={`login-role-option ${role === 'ADMIN' ? 'is-selected' : ''}`}>
-                      <input
-                        type="radio"
-                        name="account-role"
-                        value="ADMIN"
-                        checked={role === 'ADMIN'}
-                        onChange={() => { setRole('ADMIN'); setError('') }}
-                      />
-                      <span className="login-role-icon"><ShieldCheck size={17} /></span>
-                      <span className="login-role-copy"><strong>Administrator</strong><small>Manage SmartMed</small></span>
-                      <span className="login-role-check" aria-hidden="true"><Check size={12} /></span>
-                    </label>
-                  </div>
-                </fieldset>
+                {isRegister && (
+                  <label className="login-field" htmlFor="register-name">
+                    <span>Full name</span>
+                    <input
+                      id="register-name"
+                      name="name"
+                      type="text"
+                      autoComplete="name"
+                      placeholder="Your name"
+                      maxLength={100}
+                      value={name}
+                      onChange={(event) => setName(event.target.value)}
+                      required
+                    />
+                  </label>
+                )}
 
-                <label className="login-field" htmlFor="login-email">
+                <label className="login-field" htmlFor={isRegister ? 'register-email' : 'login-email'}>
                   <span>Email address</span>
                   <input
-                    id="login-email"
+                    id={isRegister ? 'register-email' : 'login-email'}
                     name="email"
                     type="email"
-                    autoComplete="username"
+                    autoComplete={isRegister ? 'email' : 'username'}
                     placeholder="you@example.com"
                     maxLength={254}
                     value={email}
@@ -153,15 +159,16 @@ export function LoginForm() {
                   />
                 </label>
 
-                <label className="login-field" htmlFor="login-password">
+                <label className="login-field" htmlFor={isRegister ? 'register-password' : 'login-password'}>
                   <span>Password</span>
                   <span className="login-password-wrap">
                     <input
-                      id="login-password"
+                      id={isRegister ? 'register-password' : 'login-password'}
                       name="password"
                       type={showPassword ? 'text' : 'password'}
-                      autoComplete="current-password"
-                      placeholder="Enter your password"
+                      autoComplete={isRegister ? 'new-password' : 'current-password'}
+                      placeholder={isRegister ? 'Choose a password' : 'Enter your password'}
+                      minLength={isRegister ? 8 : undefined}
                       maxLength={1024}
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
@@ -182,13 +189,16 @@ export function LoginForm() {
                 {error && <p className="login-error" role="alert">{error}</p>}
 
                 <button className="login-submit" type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? 'Signing in…' : 'Sign in securely'}
+                  {isSubmitting ? (isRegister ? 'Creating account…' : 'Signing in…') : (isRegister ? 'Create user account' : 'Sign in securely')}
                   {!isSubmitting && <ArrowRight size={17} />}
                 </button>
                 <p className="login-security-note"><LockKeyhole size={13} /> Your password is sent securely to SmartMed and is never stored here.</p>
               </form>
 
-              <p className="login-help">Need an account? <span>Contact your SmartMed administrator.</span></p>
+              <p className="login-help">
+                {isRegister ? 'Already have an account? ' : 'New to SmartMed? '}
+                <Link href={isRegister ? '/login' : '/register'}>{isRegister ? 'Sign in' : 'Create a new account'}</Link>
+              </p>
             </>
           )}
         </section>
