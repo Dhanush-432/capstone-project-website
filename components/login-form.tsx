@@ -198,7 +198,7 @@ export function LoginForm({ mode = 'login', role = 'USER' }: { mode?: FormMode; 
               </form>
 
               <p className="login-help">
-                {isRegister ? <Link href="/login">Already have an account? Sign in</Link> : role === 'ADMIN' ? <Link href="/login">Sign in as a user</Link> : <><Link href="/register">Create a user account</Link><span aria-hidden="true"> · </span><Link href="/admin/login">Administrator sign in</Link></>}
+                {isRegister ? <Link href="/login">Already have an account? Sign in</Link> : role === 'ADMIN' ? <><Link href="/login">Sign in as a user</Link><span aria-hidden="true"> · </span><Link href="/register">Create a new account</Link></> : <><Link href="/register">Create a new account</Link><span aria-hidden="true"> · </span><Link href="/admin/login">Administrator sign in</Link></>}
               </p>
             </>
           )}
