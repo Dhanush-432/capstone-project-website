@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { resolveSpringApiBaseUrl } from '@/lib/spring-api-url'
 
 const SESSION_COOKIE = 'smartmed_access_token'
 const MAX_TOKEN_LENGTH = 3500
@@ -61,7 +62,7 @@ export async function POST(request: Request) {
 
   let loginUrl: URL
   try {
-    const apiBase = new URL(apiBaseUrl)
+    const apiBase = resolveSpringApiBaseUrl(apiBaseUrl)
     const hostname = apiBase.hostname.replace(/^\[|\]$/g, '')
     const isLoopback = ['localhost', '127.0.0.1', '::1'].includes(hostname)
     if (

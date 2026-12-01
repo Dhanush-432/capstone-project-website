@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { resolveSpringApiBaseUrl } from '@/lib/spring-api-url'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -51,7 +52,7 @@ export async function POST(request: Request) {
 
   let registrationUrl: URL
   try {
-    const apiBase = new URL(apiBaseUrl)
+    const apiBase = resolveSpringApiBaseUrl(apiBaseUrl)
     const hostname = apiBase.hostname.replace(/^\[|\]$/g, '')
     const isLoopback = ['localhost', '127.0.0.1', '::1'].includes(hostname)
     if (
