@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { AppointmentsModule } from '@/components/appointments-module'
+import { BookAppointmentDialog } from '@/components/book-appointment-dialog'
 import {
   Activity, ArrowDownRight, ArrowRight, ArrowUpRight, Bell, CalendarDays,
   Check, ChevronDown, CircleHelp, Clock3, HeartPulse, LayoutDashboard,
@@ -39,6 +41,7 @@ export function SmartMedDashboard() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [showAll, setShowAll] = useState(false)
   const [addMedicineOpen, setAddMedicineOpen] = useState(false)
+  const [bookAppointmentOpen, setBookAppointmentOpen] = useState(false)
   const [medicineQuery, setMedicineQuery] = useState('')
   const [notice, setNotice] = useState('')
 
@@ -105,8 +108,8 @@ export function SmartMedDashboard() {
 
         <div className="page-content">
           <section className="welcome-row">
-            <div><div className="eyebrow"><span className="live-dot" /> YOUR HEALTH, IN HARMONY</div><h1>{activePage === 'Overview' ? 'Good morning, Jordan' : activePage}</h1><p className="welcome-copy">A little progress each day adds up to a healthier you.</p></div>
-            <button className="add-medicine" onClick={() => setAddMedicineOpen(true)}><Plus size={17} /> Add a medicine</button>
+            <div><div className="eyebrow"><span className="live-dot" /> YOUR HEALTH, IN HARMONY</div><h1>{activePage === 'Overview' ? 'Good morning, Jordan' : activePage}</h1><p className="welcome-copy">{activePage === 'Appointments' ? 'Request a visit with your care team.' : 'A little progress each day adds up to a healthier you.'}</p></div>
+            {activePage !== 'Appointments' && <button className="add-medicine" onClick={() => setAddMedicineOpen(true)}><Plus size={17} /> Add a medicine</button>}
           </section>
 
           {activePage === 'My medicines' ? <section className="panel medicine-library">
@@ -125,16 +128,17 @@ export function SmartMedDashboard() {
                 <div className="dose-list">{[...doses, ...(showAll ? [{id:4,name:'Evening reminder',detail:'Your daily routine check-in',time:'8:00 PM',icon:'✓',color:'blue',status:'upcoming' as DoseStatus}] : [])].map((dose) => <div className={`dose-row ${dose.status === 'taken' ? 'dose-complete' : ''}`} key={dose.id}><span className={`medicine-icon ${dose.color}`}>{dose.icon}</span><div className="dose-info"><strong>{dose.name}</strong><span>{dose.detail}</span></div><div className="dose-time"><Clock3 size={14} />{dose.time}</div>{dose.status === 'taken' ? <span className="taken-badge"><Check size={13} /> Taken</span> : <div className="dose-actions"><button className="mark-button" onClick={() => markDose(dose.id, 'taken')} aria-label={`Mark ${dose.name} as taken`}>Mark taken</button><button className="dose-more" aria-label={`More options for ${dose.name}`} onClick={() => markDose(dose.id, 'missed')} title="Mark as missed"><MoreHorizontal size={18} /></button></div>}</div>)}</div>
                 <button className="schedule-link" onClick={() => setShowAll(!showAll)}><CalendarDays size={15} /> {showAll ? 'Show less' : 'See your full medication schedule'} <ArrowRight size={14} /></button>
               </article>
-              <article className="panel appointment-panel"><div className="panel-heading"><div><div className="section-overline">COMING UP</div><h2>Next appointment</h2></div><button className="more-button" aria-label="Appointment options" onClick={() => setNotice('Appointment options are coming soon.')}><MoreHorizontal size={20} /></button></div><div className="appointment-card"><div className="appointment-date"><span>OCT</span><strong>28</strong><span>MON</span></div><div className="appointment-details"><strong>Annual wellness visit</strong><span>Dr. Emily Chen</span><span className="appointment-location"><Stethoscope size={13} /> Northside Family Clinic</span></div></div><div className="appointment-meta"><span><Clock3 size={14} /> 10:30 AM · 30 min</span><span className="confirmed"><Check size={12} /> Confirmed</span></div><button className="appointment-action" onClick={() => setActivePage('Appointments')}>View appointment details <ArrowRight size={14} /></button></article>
+              <article className="panel appointment-panel"><div className="panel-heading"><div><div className="section-overline">COMING UP</div><h2>Next appointment</h2></div><button className="more-button" aria-label="Appointment options" onClick={() => setNotice('Appointment options are coming soon.')}><MoreHorizontal size={20} /></button></div><div className="appointment-card"><div className="appointment-date"><span>OCT</span><strong>28</strong><span>MON</span></div><div className="appointment-details"><strong>Annual wellness visit</strong><span>Dr. Emily Chen</span><span className="appointment-location"><Stethoscope size={13} /> Northside Family Clinic</span></div></div><div className="appointment-meta"><span><Clock3 size={14} /> 10:30 AM · 30 min</span><span className="confirmed"><Check size={12} /> Confirmed</span></div><div className="appointment-action-row"><button className="appointment-action" onClick={() => setActivePage('Appointments')}>View appointment details <ArrowRight size={14} /></button><button className="appointment-book-link" onClick={() => setBookAppointmentOpen(true)}>Book another</button></div></article>
             </section>
 
             <section className="bottom-grid"><article className="panel adherence-panel"><div className="panel-heading"><div><div className="section-overline">A GOOD RHYTHM</div><h2>Adherence over time</h2></div><button className="period-select" onClick={() => setNotice('Showing your last 7 days.')}>Last 7 days <ChevronDown size={14} /></button></div><div className="chart-wrap"><div className="chart-y-labels"><span>100%</span><span>75%</span><span>50%</span><span>25%</span><span>0%</span></div><div className="chart-main"><div className="chart-grid-lines"><i/><i/><i/><i/><i/></div><div className="chart-columns">{[{day:'W',n:72},{day:'T',n:86},{day:'F',n:66},{day:'S',n:100},{day:'S',n:83},{day:'M',n:92},{day:'T',n:67}].map((bar,i)=><div className="chart-column" key={i}><span className={`chart-bar ${i===6?'chart-bar-today':''}`} style={{height:`${bar.n}%`}}/><small>{bar.day}</small></div>)}</div></div></div><div className="chart-caption"><span><i className="legend-dot" /> Doses taken</span><span className="caption-average"><TrendingUp size={14} /> 92% weekly average</span></div></article>
               <article className="panel care-panel"><div className="section-overline">YOUR CIRCLE OF CARE</div><h2>Better together.</h2><p>Invite someone you trust to stay in the loop on your health journey.</p><div className="care-avatars"><span className="care-avatar avatar-one">JD</span><span className="care-avatar avatar-two"><Plus size={15}/></span><span className="care-caption">You&apos;re in control of what they see.</span></div><button className="care-invite" onClick={() => setNotice('Caregiver invitations are coming soon.')}>Invite a caregiver <ArrowRight size={14} /></button><div className="privacy-note"><ShieldCheck size={14} /> Your health data stays private and secure</div></article></section>
             <footer className="page-footer"><span>Taking care of you, one day at a time.</span><span>Need medical advice? Always talk with your healthcare provider.</span></footer>
-          </> : <section className="panel section-placeholder"><span className="section-placeholder-icon">{activePage === 'Appointments' ? <CalendarDays/> : activePage === 'Prescriptions' ? <Stethoscope/> : activePage === 'Care team' ? <Users/> : <Sparkles/>}</span><div className="section-overline">SMARTMED · {activePage.toUpperCase()}</div><h2>Your {activePage.toLowerCase()}, all in one place.</h2><p>This section is ready for the next step in your capstone build. Connect it to your Spring Boot API and MySQL database to manage real health records securely.</p><button className="add-medicine" onClick={() => setActivePage('Overview')}>Back to overview <ArrowRight size={15}/></button></section>}
+          </> : activePage === 'Appointments' ? <AppointmentsModule onBookAppointment={() => setBookAppointmentOpen(true)} /> : <section className="panel section-placeholder"><span className="section-placeholder-icon">{activePage === 'Appointments' ? <CalendarDays/> : activePage === 'Prescriptions' ? <Stethoscope/> : activePage === 'Care team' ? <Users/> : <Sparkles/>}</span><div className="section-overline">SMARTMED · {activePage.toUpperCase()}</div><h2>Your {activePage.toLowerCase()}, all in one place.</h2><p>This section is ready for the next step in your capstone build. Connect it to your Spring Boot API and MySQL database to manage real health records securely.</p><button className="add-medicine" onClick={() => setActivePage('Overview')}>Back to overview <ArrowRight size={15}/></button></section>}
         </div>
       </main>
       <AddMedicineDialog open={addMedicineOpen} onClose={() => setAddMedicineOpen(false)} onAdd={addMedicine} />
+      <BookAppointmentDialog open={bookAppointmentOpen} onClose={() => setBookAppointmentOpen(false)} />
       {notice && <div className="toast-message" role="status"><Check size={16}/>{notice}<button aria-label="Dismiss notification" onClick={() => setNotice('')}><X size={15}/></button></div>}
     </div>
   )
