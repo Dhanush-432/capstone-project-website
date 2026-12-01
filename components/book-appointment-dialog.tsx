@@ -15,6 +15,7 @@ export function BookAppointmentDialog({ open, onClose }: BookAppointmentDialogPr
   const [status, setStatus] = useState<BookingStatus>('idle')
   const [errorMessage, setErrorMessage] = useState('')
   const [submittedEmail, setSubmittedEmail] = useState('')
+  const [requiresSignIn, setRequiresSignIn] = useState(false)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -27,6 +28,7 @@ export function BookAppointmentDialog({ open, onClose }: BookAppointmentDialogPr
     setStatus('idle')
     setErrorMessage('')
     setSubmittedEmail('')
+    setRequiresSignIn(false)
     onClose()
   }
 
@@ -49,6 +51,7 @@ export function BookAppointmentDialog({ open, onClose }: BookAppointmentDialogPr
 
       if (!response.ok) {
         setStatus('error')
+        setRequiresSignIn(response.status === 401)
         setErrorMessage(typeof result.message === 'string' ? result.message : 'We could not send your request. Please try again.')
         return
       }
@@ -136,7 +139,12 @@ export function BookAppointmentDialog({ open, onClose }: BookAppointmentDialogPr
               <textarea name="reason" maxLength={1000} rows={3} placeholder="Share a brief note for the care team" />
               <small className="appointment-field-note">Avoid sharing urgent or detailed medical information here.</small>
             </label>
-            {status === 'error' && <p className="appointment-form-error" role="alert">{errorMessage}</p>}
+            {status === 'error' && (
+              <div className="appointment-form-error" role="alert">
+                <p>{errorMessage}</p>
+                {requiresSignIn && <a href="/login">Sign in to continue</a>}
+              </div>
+            )}
             <p className="medicine-form-hint"><ShieldCheck size={15} /> Your preferred time remains pending until the clinic confirms availability.</p>
             <div className="medicine-form-actions">
               <button type="button" className="cancel-button" onClick={closeDialog}>Cancel</button>

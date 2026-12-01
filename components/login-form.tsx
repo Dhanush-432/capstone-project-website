@@ -5,10 +5,12 @@ import { useState, type FormEvent } from 'react'
 import { ArrowRight, Check, Eye, EyeOff, HeartPulse, LockKeyhole, ShieldCheck } from 'lucide-react'
 
 type FormMode = 'login' | 'register'
+type UserRole = 'USER' | 'ADMIN'
 type Completion = 'signed-in' | 'registered'
 
-export function LoginForm({ mode = 'login' }: { mode?: FormMode }) {
+export function LoginForm({ mode = 'login', role = 'USER' }: { mode?: FormMode; role?: UserRole }) {
   const isRegister = mode === 'register'
+  const destination = role === 'ADMIN' ? '/admin' : '/user'
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -27,7 +29,7 @@ export function LoginForm({ mode = 'login' }: { mode?: FormMode }) {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(
-          isRegister ? { name, email, password } : { email, password, role: 'USER' },
+          isRegister ? { name, email, password } : { email, password, role },
         ),
       })
       const result = (await response.json().catch(() => ({}))) as {
@@ -35,7 +37,7 @@ export function LoginForm({ mode = 'login' }: { mode?: FormMode }) {
         error?: string
       }
 
-      if (!response.ok || (!isRegister && result.role !== 'USER')) {
+      if (!response.ok || (!isRegister && result.role !== role)) {
         setError(result.error ?? (isRegister
           ? 'We could not create your account. Please try again.'
           : 'We could not sign you in. Please try again.'))
@@ -99,9 +101,9 @@ export function LoginForm({ mode = 'login' }: { mode?: FormMode }) {
                 <span className="login-success-icon"><Check size={25} /></span>
                 <span className="login-eyebrow login-success-eyebrow">ACCOUNT CREATED</span>
                 <h2 id="login-title">Welcome to SmartMed.</h2>
-                <p>Your user account is ready. You can return to the SmartMed dashboard.</p>
-                <Link className="login-submit" href="/">
-                  Return to SmartMed <ArrowRight size={17} />
+                <p>Your user account is ready. Sign in to open your personal health portal.</p>
+                <Link className="login-submit" href="/login">
+                  Sign in to SmartMed <ArrowRight size={17} />
                 </Link>
               </div>
             ) : (
@@ -109,10 +111,10 @@ export function LoginForm({ mode = 'login' }: { mode?: FormMode }) {
                 <span className="login-success-icon"><Check size={25} /></span>
                 <span className="login-eyebrow login-success-eyebrow">SIGN-IN VERIFIED</span>
                 <h2 id="login-title">You&apos;re all set.</h2>
-                <p>Your user account has been verified by SmartMed. Your secure session is ready.</p>
-                <a className="login-submit" href="/">
-                  Continue to SmartMed <ArrowRight size={17} />
-                </a>
+                <p>SmartMed verified your {role === 'ADMIN' ? 'administrator' : 'user'} sign-in. Continue to your portal for a secure session check.</p>
+                <Link className="login-submit" href={destination}>
+                  Continue to your portal <ArrowRight size={17} />
+                </Link>
                 {error && <p className="login-error" role="alert">{error}</p>}
                 <button className="login-switch-account" type="button" onClick={handleSignOut}>Sign in with a different account</button>
               </div>
@@ -123,7 +125,7 @@ export function LoginForm({ mode = 'login' }: { mode?: FormMode }) {
                 <span className="login-panel-icon"><LockKeyhole size={17} /></span>
                 <span className="login-eyebrow">{isRegister ? 'GET STARTED' : 'WELCOME BACK'}</span>
                 <h2 id="login-title">{isRegister ? 'Create your SmartMed account' : 'Sign in to SmartMed'}</h2>
-                <p>{isRegister ? 'Start your personal health routine with SmartMed.' : 'Sign in with your SmartMed user account.'}</p>
+                <p>{isRegister ? 'Start your personal health routine with SmartMed.' : `Sign in with your SmartMed ${role === 'ADMIN' ? 'administrator' : 'user'} account.`}</p>
               </div>
 
               <form className="login-form" onSubmit={handleSubmit}>
@@ -189,13 +191,15 @@ export function LoginForm({ mode = 'login' }: { mode?: FormMode }) {
                 {error && <p className="login-error" role="alert">{error}</p>}
 
                 <button className="login-submit" type="submit" disabled={isSubmitting}>
-                  {isSubmitting ? (isRegister ? 'Creating account…' : 'Signing in…') : (isRegister ? 'Create user account' : 'Sign in securely')}
+                  {isSubmitting ? (isRegister ? 'Creating account…' : 'Signing in…') : (isRegister ? 'Create user account' : `Sign in as ${role === 'ADMIN' ? 'admin' : 'user'}`)}
                   {!isSubmitting && <ArrowRight size={17} />}
                 </button>
                 <p className="login-security-note"><LockKeyhole size={13} /> Your password is sent securely to SmartMed and is never stored here.</p>
               </form>
 
-              <p className="login-help"><Link href="/">Return to SmartMed</Link></p>
+              <p className="login-help">
+                {isRegister ? <Link href="/login">Already have an account? Sign in</Link> : role === 'ADMIN' ? <Link href="/login">Sign in as a user</Link> : <><Link href="/register">Create a user account</Link><span aria-hidden="true"> · </span><Link href="/admin/login">Administrator sign in</Link></>}
+              </p>
             </>
           )}
         </section>

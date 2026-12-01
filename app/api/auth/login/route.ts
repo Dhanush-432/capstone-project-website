@@ -40,7 +40,7 @@ export async function POST(request: Request) {
   if (
     typeof email !== 'string' ||
     typeof password !== 'string' ||
-    role !== 'USER'
+    (role !== 'USER' && role !== 'ADMIN')
   ) {
     return errorResponse('Enter a valid email address and password.', 400)
   }
@@ -85,7 +85,7 @@ export async function POST(request: Request) {
         Accept: 'application/json',
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify({ email: normalizedEmail, password }),
+      body: JSON.stringify({ email: normalizedEmail, password, role }),
       cache: 'no-store',
       signal: AbortSignal.timeout(10_000),
     })
@@ -122,7 +122,7 @@ export async function POST(request: Request) {
     typeof result.token !== 'string' ||
     result.token.length === 0 ||
     result.token.length > MAX_TOKEN_LENGTH ||
-    authenticatedRole !== 'USER'
+    (authenticatedRole !== 'USER' && authenticatedRole !== 'ADMIN')
   ) {
     return errorResponse('SmartMed returned an unexpected sign-in response.', 502)
   }

@@ -1,6 +1,6 @@
-import { randomUUID } from 'node:crypto'
 import { NextResponse } from 'next/server'
 import { db } from '@/lib/db'
+import { getSmartMedIdentity, SmartMedBackendUnavailable } from '@/lib/smartmed-session'
 import { appointmentRequests } from '@/lib/db/schema'
 
 export const runtime = 'nodejs'
@@ -69,9 +69,26 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: 'Keep your note under 1,000 characters.' }, { status: 400 })
   }
 
+  let identity
+  try {
+    identity = await getSmartMedIdentity()
+  } catch (error) {
+    if (error instanceof SmartMedBackendUnavailable) {
+      return NextResponse.json({ message: 'SmartMed could not verify your sign-in. Please try again shortly.' }, { status: 503 })
+    }
+    throw error
+  }
+
+  if (!identity) {
+    return NextResponse.json({ message: 'Sign in with your user account to request an appointment.' }, { status: 401 })
+  }
+  if (identity.role !== 'USER') {
+    return NextResponse.json({ message: 'Only user accounts can request appointments.' }, { status: 403 })
+  }
+
   try {
     const [savedRequest] = await db.insert(appointmentRequests).values({
-      userId: `guest:${randomUUID()}`,
+      userId: identity.id,
       patientName,
       email,
       phone: phone || null,
