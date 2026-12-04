@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useRouter } from 'next/navigation'
 import { Check, Clock3, ShieldCheck, X } from 'lucide-react'
 
 type BookingStatus = 'idle' | 'submitting' | 'success' | 'error'
@@ -12,6 +13,7 @@ type BookAppointmentDialogProps = {
 
 export function BookAppointmentDialog({ open, onClose }: BookAppointmentDialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)
+  const router = useRouter()
   const [status, setStatus] = useState<BookingStatus>('idle')
   const [errorMessage, setErrorMessage] = useState('')
   const [submittedEmail, setSubmittedEmail] = useState('')
@@ -59,6 +61,7 @@ export function BookAppointmentDialog({ open, onClose }: BookAppointmentDialogPr
       setSubmittedEmail(email)
       setStatus('success')
       form.reset()
+      router.refresh()
     } catch {
       setStatus('error')
       setErrorMessage('We could not send your request. Check your connection and try again.')
