@@ -10,13 +10,6 @@ type FormMode = 'login' | 'register'
 type UserRole = 'USER' | 'ADMIN'
 type Completion = 'signed-in' | 'registered'
 
-function registerErrorMessage(code?: string) {
-  if (code === 'INVALID_ORIGIN') {
-    return 'SmartMed cannot create accounts from this address. Open the app from its official URL and try again.'
-  }
-  return 'We could not create your account. If you already have one, sign in instead; otherwise check your details and try again.'
-}
-
 export function LoginForm({ mode = 'login', role = 'USER' }: { mode?: FormMode; role?: UserRole }) {
   const router = useRouter()
   const isRegister = mode === 'register'
@@ -41,7 +34,7 @@ export function LoginForm({ mode = 'login', role = 'USER' }: { mode?: FormMode; 
 
       if (result.error) {
         setError(isRegister
-          ? registerErrorMessage(result.error.code)
+          ? 'We could not create your account. Check your details and try again.'
           : 'Email or password is incorrect, or this account cannot use the selected sign-in option.')
         return
       }
