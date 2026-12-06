@@ -11,6 +11,7 @@ import { AppointmentsSection } from '@/components/appointments/appointments-sect
 import { PrescriptionsSection } from '@/components/prescriptions/prescriptions-section'
 import { CalendarSection } from '@/components/calendar/calendar-section'
 import { HealthAssistantSection } from '@/components/health-assistant/health-assistant-section'
+import { formatLongDate } from '@/lib/dates'
 
 type DoseStatus = 'upcoming' | 'taken' | 'missed'
 type Dose = { id: number; name: string; detail: string; time: string; icon: string; color: string; status: DoseStatus }
@@ -73,7 +74,7 @@ export function SmartMedDashboard() {
         <header className="topbar">
           <button className="mobile-menu" aria-label="Open navigation" onClick={() => setMenuOpen(true)}><Menu size={21} /></button>
           <div className="breadcrumb"><span>My space</span><span className="crumb-divider">/</span><strong>{activePage}</strong></div>
-          <div className="topbar-actions"><span className="today-date"><CalendarDays size={15} /> Tuesday, October 24</span><button className="icon-button notification-button" aria-label="Notifications" onClick={() => setNotice('You’re all caught up on notifications.')}><Bell size={18} /><i /></button></div>
+          <div className="topbar-actions"><span className="today-date" suppressHydrationWarning><CalendarDays size={15} /> {formatLongDate(new Date())}</span><button className="icon-button notification-button" aria-label="Notifications" onClick={() => setNotice('You’re all caught up on notifications.')}><Bell size={18} /><i /></button></div>
         </header>
 
         <div className="page-content">

@@ -18,6 +18,10 @@ export function formatIsoDate(isoDate: string): string {
   return parseIsoDate(isoDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
+export function formatLongDate(date: Date): string {
+  return date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })
+}
+
 export function getDateParts(isoDate: string) {
   const date = parseIsoDate(isoDate)
   return {
