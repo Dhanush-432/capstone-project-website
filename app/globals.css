@@ -168,6 +168,40 @@ h1 { margin:0; color:#253d33; font-size:29px; font-weight:640; letter-spacing:-1
 @keyframes toast-in { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
 .section-placeholder { display:flex; min-height:350px; flex-direction:column; align-items:flex-start; justify-content:center; padding:40px; }.section-placeholder-icon { display:grid; place-items:center; width:52px; height:52px; margin-bottom:20px; border-radius:15px; background:#e9f3eb; color:#558a6d; }.section-placeholder h2 { margin-top:9px; font-size:22px; }.section-placeholder p { max-width:490px; margin:10px 0 20px; color:#78877e; font-size:13px; line-height:1.7; }.section-placeholder .add-medicine { text-decoration:none; }
 .mobile-backdrop { display:none; }
+.module-grid { display:grid; grid-template-columns:minmax(0,1.2fr) minmax(300px,1fr); gap:15px; margin-top:16px; align-items:start; }
+.module-title { margin:6px 0 0; color:#2e4439; font-size:16px; font-weight:640; letter-spacing:-.35px; }
+.segmented { display:inline-flex; gap:3px; margin-top:14px; padding:3px; border-radius:9px; background:#f0f4f1; }
+.segmented button { border:0; border-radius:7px; background:transparent; padding:6px 11px; color:#68776f; font-size:11px; cursor:pointer; }
+.segmented button[aria-pressed='true'] { background:#fff; color:#316b53; font-weight:650; box-shadow:0 1px 2px #24483214; }
+.segmented button:focus-visible, .field-input:focus-visible, .ghost-button:focus-visible { outline:3px solid #7fb897; outline-offset:1px; }
+.record-list { list-style:none; margin:4px 0 0; padding:0; }
+.record-row { display:flex; align-items:flex-start; gap:12px; padding:14px 0; border-top:1px solid #eff2f0; }
+.record-main { display:flex; min-width:0; flex:1; flex-direction:column; gap:4px; }
+.record-main strong { color:#42564b; font-size:12px; font-weight:620; }
+.record-main span { color:#88958e; font-size:10px; line-height:1.5; }
+.record-meta { display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.record-note { color:#77867e !important; }
+.record-side { display:flex; flex-direction:column; align-items:flex-end; gap:8px; }
+.status-badge { border-radius:20px; padding:4px 8px; font-size:9px; font-weight:600; white-space:nowrap; }
+.status-pending, .status-confirmed, .status-completed, .status-active { background:#eaf4ed; color:#4e8965; }
+.status-expired { background:#fbf3e7; color:#ae8040; }
+.status-cancelled, .status-archived { background:#f1f4f2; color:#6e7e75; }
+.ghost-button { height:27px; border:1px solid #dce9df; border-radius:7px; background:#f8fbf8; padding:0 9px; color:#488061; font-size:10px; font-weight:600; white-space:nowrap; cursor:pointer; }
+.ghost-button:hover:not(:disabled) { background:#eaf4ec; }
+.ghost-button-danger { color:#9a5a43; border-color:#f0ddd4; background:#fdf8f5; }
+.ghost-button-danger:hover:not(:disabled) { background:#fbeee8; }
+.ghost-button:disabled { opacity:.55; cursor:not-allowed; }
+.empty-state { margin:14px 0 4px; padding:24px 12px; border-radius:10px; background:#f5f8f5; color:#829087; font-size:11px; text-align:center; line-height:1.6; }
+.form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-top:16px; }
+.form-field { display:flex; min-width:0; flex-direction:column; gap:6px; color:#6b7b72; font-size:10px; font-weight:600; }
+.form-field-full { grid-column:1 / -1; }
+.field-input { width:100%; min-width:0; height:36px; border:1px solid #dfe8e2; border-radius:8px; background:#fbfdfc; padding:0 10px; color:#2e4439; font:inherit; font-size:12px; font-weight:400; }
+textarea.field-input { height:auto; min-height:70px; padding:8px 10px; resize:vertical; line-height:1.5; }
+.form-error { margin:12px 0 0; color:#a4553a; font-size:11px; }
+.form-actions { display:flex; justify-content:flex-end; margin-top:16px; }
+.form-actions .add-medicine:disabled { opacity:.6; cursor:progress; }
+@media (max-width:900px) { .module-grid { grid-template-columns:1fr; } }
+@media (max-width:680px) { .form-grid { grid-template-columns:1fr; } .segmented { width:100%; } .segmented button { flex:1; } .record-side { align-items:flex-end; } }
 
 @media (min-width:1500px) { .page-content { padding-top:48px; }.stat-card { min-height:145px; padding:20px; }.panel { padding:22px; }.dose-row { min-height:64px; } }
 @media (max-width:1150px) { .sidebar { width:220px; }.main-area { margin-left:220px; }.topbar { padding:0 28px; }.page-content { padding:32px 28px 24px; }.content-grid,.bottom-grid { grid-template-columns:minmax(0,1.3fr) minmax(260px,1fr); }.dose-row { gap:8px; }.dose-time { font-size:9px; } }
